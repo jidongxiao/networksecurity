@@ -168,6 +168,30 @@ function renderPage(input, experiment, statuses) {
         This website intentionally contains XSS vulnerabilities
         for educational purposes.
     </p>
+
+
+    <div class="experiment">
+    <h2>Experiment 4: DOM-Based XSS</h2>
+
+    <p>Enter the following HTML payload:</p>
+
+    <pre>&lt;img src=x onerror="alert('DOM XSS Attack!')"&gt;</pre>
+
+    <input type="text" id="domInput"
+           placeholder="Enter the payload here">
+    <button onclick="runDOMXSS()">Submit</button>
+
+    <h3>Result</h3>
+    <div class="result" id="domOutput"></div>
+    </div>
+
+<script>
+    function runDOMXSS() {
+        const input = document.getElementById('domInput').value;
+        document.getElementById('domOutput').innerHTML = input;
+    }
+</script>
+
 </body>
 </html>
 `;
