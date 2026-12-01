@@ -72,7 +72,7 @@ function renderPage(input, experiment) {
 
         <p>Enter the following HTML code:</p>
 
-        <pre>&lt;u&gt;test&lt;/u&gt;</pre>
+	<pre>&lt;h1 style="color:red;"&gt;test&lt;/h1&gt;</pre>
 
         <form action="/reflect" method="GET">
             <input type="hidden" name="experiment" value="1">
