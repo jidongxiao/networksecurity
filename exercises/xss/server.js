@@ -1,4 +1,3 @@
-
 const express = require('express');
 
 const app = express();
@@ -58,12 +57,6 @@ function renderPage(input) {
             overflow-wrap: anywhere;
             white-space: pre-wrap;
         }
-
-        code {
-            background: #eee;
-            padding: 2px 5px;
-            overflow-wrap: anywhere;
-        }
     </style>
 </head>
 <body>
@@ -77,48 +70,33 @@ function renderPage(input) {
     <div class="experiment">
         <h2>Experiment 1: HTML Injection</h2>
 
-        <p><b>Step 1.</b> Enter the following HTML code:</p>
+        <p>Enter the following HTML code:</p>
 
         <pre>&lt;u&gt;test&lt;/u&gt;</pre>
-
-        <p><b>Step 2.</b> Click Submit and examine the result below.</p>
-
-        <p><b>Questions:</b></p>
-        <ol>
-            <li>Does the browser display the HTML tags or interpret them?</li>
-            <li>Why is the word "test" underlined?</li>
-            <li>What does this tell you about how the website handles user input?</li>
-        </ol>
 
         <form action="/reflect" method="GET">
             <input type="text" name="input"
                    placeholder="Enter the HTML code here">
             <button type="submit">Submit</button>
         </form>
+
+        <p>Observe how the browser displays the submitted input.</p>
     </div>
 
     <div class="experiment">
         <h2>Experiment 2: Reflected XSS</h2>
 
-        <p><b>Step 1.</b> Enter the following JavaScript payload:</p>
+        <p>Enter the following JavaScript payload:</p>
 
         <pre>&lt;script&gt;alert('XSS Attack!')&lt;/script&gt;</pre>
-
-        <p><b>Step 2.</b> Click Submit. Observe what happens.</p>
-
-        <p><b>Questions:</b></p>
-        <ol>
-            <li>What happens when you submit this input?</li>
-            <li>Why does the browser execute the JavaScript?</li>
-            <li>Why is this attack called reflected XSS?</li>
-            <li>Does the attacker need to store the malicious input on the server?</li>
-        </ol>
 
         <form action="/reflect" method="GET">
             <input type="text" name="input"
                    placeholder="Enter the JavaScript payload here">
             <button type="submit">Submit</button>
         </form>
+
+        <p>Observe what happens when the browser processes the response.</p>
     </div>
 
     ${input ? `
