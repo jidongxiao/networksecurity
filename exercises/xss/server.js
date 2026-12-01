@@ -72,7 +72,7 @@ function renderPage(input, experiment) {
 
         <p>Enter the following HTML code:</p>
 
-	<pre>&lt;h1 style="color:red;"&gt;test&lt;/h1&gt;</pre>
+        <pre>&lt;h1 style="color:red;"&gt;test&lt;/h1&gt;</pre>
 
         <form action="/reflect" method="GET">
             <input type="hidden" name="experiment" value="1">
@@ -104,6 +104,10 @@ function renderPage(input, experiment) {
         </form>
 
         <p>Observe the alert box displayed by the browser.</p>
+
+        ${experiment === '2' ? `
+        <div hidden>${input}</div>
+        ` : ''}
     </div>
 
     <hr>
