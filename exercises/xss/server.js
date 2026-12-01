@@ -1,6 +1,20 @@
 const express = require('express');
+const session = require('express-session');
 
 const app = express();
+
+app.use(express.urlencoded({ extended: false }));
+
+app.use(session({
+    secret: 'xss-lab-session-secret-change-this',
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: false
+    }
+}));
 
 function escapeHTML(str) {
     return str
@@ -11,7 +25,7 @@ function escapeHTML(str) {
         .replace(/'/g, '&#39;');
 }
 
-function renderPage(input, experiment) {
+function renderPage(input, experiment, statuses) {
     const escapedInput = escapeHTML(input);
 
     return `
@@ -34,6 +48,13 @@ function renderPage(input, experiment) {
             padding: 8px;
         }
 
+        textarea {
+            width: 95%;
+            max-width: 700px;
+            height: 65px;
+            padding: 8px;
+        }
+
         button {
             padding: 8px 16px;
         }
@@ -49,6 +70,12 @@ function renderPage(input, experiment) {
             padding: 15px;
             margin-top: 10px;
             min-height: 40px;
+        }
+
+        .status {
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin: 10px 0;
         }
 
         pre {
@@ -110,10 +137,36 @@ function renderPage(input, experiment) {
         ` : ''}
     </div>
 
+    <div class="experiment">
+        <h2>Experiment 3: Stored XSS</h2>
+
+        <p>Enter the following HTML payload as your status message:</p>
+
+        <pre>&lt;img src=x onerror="alert('Stored XSS Attack!')"&gt;</pre>
+
+        <p>Click Post Status. Then refresh the page and observe what happens.</p>
+
+        <form action="/status" method="POST">
+            <textarea name="status"
+                      placeholder="Enter your status message here"
+                      required></textarea>
+            <br>
+            <button type="submit">Post Status</button>
+        </form>
+
+        <h3>Your Status Messages</h3>
+
+        ${statuses.length === 0 ? `
+        <p>No status messages posted yet.</p>
+        ` : statuses.map(status => `
+        <div class="status">${status}</div>
+        `).join('')}
+    </div>
+
     <hr>
     <p>
-        This website intentionally contains reflected XSS
-        vulnerabilities for educational purposes.
+        This website intentionally contains XSS vulnerabilities
+        for educational purposes.
     </p>
 </body>
 </html>
@@ -121,14 +174,26 @@ function renderPage(input, experiment) {
 }
 
 app.get('/', (req, res) => {
-    res.send(renderPage('', ''));
+    const statuses = req.session.statuses || [];
+    res.send(renderPage('', '', statuses));
 });
 
 app.get('/reflect', (req, res) => {
     const input = req.query.input || '';
     const experiment = req.query.experiment || '';
+    const statuses = req.session.statuses || [];
 
-    res.send(renderPage(input, experiment));
+    res.send(renderPage(input, experiment, statuses));
+});
+
+app.post('/status', (req, res) => {
+    if (!req.session.statuses) {
+        req.session.statuses = [];
+    }
+
+    req.session.statuses.push(req.body.status || '');
+
+    res.redirect('/?experiment=3');
 });
 
 app.listen(4000, '0.0.0.0', () => {
