@@ -11,7 +11,7 @@ function escapeHTML(str) {
         .replace(/'/g, '&#39;');
 }
 
-function renderPage(input) {
+function renderPage(input, experiment) {
     const escapedInput = escapeHTML(input);
 
     return `
@@ -75,12 +75,18 @@ function renderPage(input) {
         <pre>&lt;u&gt;test&lt;/u&gt;</pre>
 
         <form action="/reflect" method="GET">
+            <input type="hidden" name="experiment" value="1">
             <input type="text" name="input"
                    placeholder="Enter the HTML code here">
             <button type="submit">Submit</button>
         </form>
 
         <p>Observe how the browser displays the submitted input.</p>
+
+        ${experiment === '1' ? `
+        <h3>Server output</h3>
+        <div class="result">${input}</div>
+        ` : ''}
     </div>
 
     <div class="experiment">
@@ -91,28 +97,19 @@ function renderPage(input) {
         <pre>&lt;script&gt;alert('XSS Attack!')&lt;/script&gt;</pre>
 
         <form action="/reflect" method="GET">
+            <input type="hidden" name="experiment" value="2">
             <input type="text" name="input"
                    placeholder="Enter the JavaScript payload here">
             <button type="submit">Submit</button>
         </form>
 
-        <p>Observe what happens when the browser processes the response.</p>
+        <p>Observe the alert box displayed by the browser.</p>
     </div>
-
-    ${input ? `
-    <h2>Server Response</h2>
-
-    <h3>Input received by the server</h3>
-    <pre>${escapedInput}</pre>
-
-    <h3>Vulnerable output</h3>
-    <div class="result">${input}</div>
-    ` : ''}
 
     <hr>
     <p>
-        This website intentionally contains a reflected XSS
-        vulnerability for educational purposes.
+        This website intentionally contains reflected XSS
+        vulnerabilities for educational purposes.
     </p>
 </body>
 </html>
@@ -120,12 +117,14 @@ function renderPage(input) {
 }
 
 app.get('/', (req, res) => {
-    res.send(renderPage(''));
+    res.send(renderPage('', ''));
 });
 
 app.get('/reflect', (req, res) => {
     const input = req.query.input || '';
-    res.send(renderPage(input));
+    const experiment = req.query.experiment || '';
+
+    res.send(renderPage(input, experiment));
 });
 
 app.listen(4000, '0.0.0.0', () => {
