@@ -1,26 +1,6 @@
-# Same-Origin Policy (SOP) Laboratory
+# Same-Origin Policy (SOP) Micro-Lab
 
-## 1. Objectives
-
-The objective of this lab is to understand how browsers enforce the
-Same-Origin Policy (SOP).
-
-You will experiment with cross-origin interactions between two websites
-and investigate what a website can and cannot access when interacting
-with another origin.
-
-By completing this lab, you should understand:
-
-- What constitutes an origin.
-- Which cross-origin resources can be loaded.
-- Why loading a resource does not necessarily permit reading its contents.
-- How SOP restricts access to another website's DOM.
-- Why cross-origin HTTP requests can reach a server even when
-  JavaScript cannot read their responses.
-- How browser storage is isolated between origins.
-- How websites can communicate using postMessage().
-
-## 2. Lab Environment
+## 1. Lab Environment
 
 This lab uses two websites running on the same machine.
 
@@ -29,8 +9,7 @@ This lab uses two websites running on the same machine.
 | Banking website | http://localhost:4000 | Node.js / Express |
 | Attacker website | http://localhost:8000 | Python HTTP server |
 
-Although both websites use localhost, they have different ports.
-Therefore, they have different origins.
+Although both websites use `localhost`, they have different ports and therefore different origins.
 
 An origin consists of three components:
 
@@ -43,19 +22,19 @@ For example:
 
 These are different origins because their port numbers differ.
 
-## 3. Setup
+## 2. Setup
 
-### 3.1 Install dependencies
+### 2.1 Install dependencies
 
 Install Node.js, npm, and Python 3 if they are not already installed.
 
     sudo apt install nodejs npm python3
 
-### 3.2 Start the banking server
+### 2.2 Start the banking server
 
-Open a terminal:
+Navigate to the banking server directory:
 
-    cd sop/banking
+    cd exercises/sop/banking
 
 Install Express:
 
@@ -65,14 +44,14 @@ Start the banking server:
 
     node server.js
 
-The server should display:
+Expected output:
 
     Banking server listening on http://localhost:4000
     CORS is not enabled.
 
-### 3.3 Log in to the banking website
+### 2.3 Log in to the banking website
 
-Open a browser and visit:
+Visit:
 
     http://localhost:4000
 
@@ -81,236 +60,200 @@ Log in using:
     Username: jessica
     Password: 50505
 
-You should see:
+Expected result:
 
     Welcome, jessica!
     Your account balance: $10000
 
-Keep this tab open.
+Keep this browser tab open.
 
-### 3.4 Start the attacker server
+### 2.4 Start the attacker server
 
-Open another terminal:
+Open another terminal and navigate to the attacker directory:
 
-    cd sop/attacker
+    cd exercises/sop/attacker
 
 Start the Python HTTP server:
 
     python3 -m http.server 8000
 
-Open another browser tab and visit:
+Visit:
 
     http://localhost:8000
 
-You should see the SOP laboratory page.
+The SOP laboratory page should appear.
 
-IMPORTANT: Use localhost consistently for both websites.
-Do not mix localhost and 127.0.0.1.
+**Important:** Use `localhost` consistently for both websites. Do not mix `localhost` and `127.0.0.1`, as they are different hosts and therefore different origins.
 
-## 4. Experiments
-
-For each experiment:
-
-1. Predict what you expect the browser to do.
-2. Run the experiment.
-3. Observe the result.
-4. Inspect the browser Developer Tools when appropriate.
-5. Explain the result based on SOP.
+## 3. Experiments
 
 ### Experiment 1: Cross-Origin Image Loading
 
-Click "Load Banking Image".
+**Procedure:**
 
-Observe whether an image hosted by the banking website
-can be displayed on the attacker website.
+Click **Load Banking Image**.
 
-Questions:
+**Expected result:**
 
-1. Was the image successfully loaded?
-2. Did the browser block the cross-origin request?
-3. Does SOP prevent a website from displaying images
-   hosted by another origin?
+The image hosted by the banking website should appear on the attacker website.
+
+**Key concept:**
+
+SOP does not prevent websites from loading and displaying cross-origin images. However, this does not mean JavaScript can freely access the image's contents.
 
 ### Experiment 2: Cross-Origin JavaScript
 
-Click "Load Banking JavaScript".
+**Procedure:**
 
-Open the browser console.
+1. Click **Load Banking JavaScript**.
+2. Inspect the browser console.
 
-Observe the message:
+**Expected result:**
+
+The console displays:
 
     Banking JavaScript executed!
 
-Questions:
+**Key concepts:**
 
-1. Was the JavaScript file successfully loaded?
-2. Did the JavaScript execute?
-3. In whose JavaScript execution context did it execute?
-4. Does SOP prevent a website from including JavaScript
-   hosted by another origin?
+- A website can include and execute JavaScript hosted by another origin.
+- The script executes in the context of the page that includes it, not the origin hosting the JavaScript file.
+- SOP does not prevent cross-origin JavaScript from being loaded.
 
 ### Experiment 3: Cross-Origin CSS
 
-Click "Load Banking CSS".
+**Procedure:**
 
-Observe whether the appearance of the target element changes.
+Click **Load Banking CSS**.
 
-Questions:
+**Expected result:**
 
-1. Was the stylesheet successfully loaded?
-2. Could the browser apply the stylesheet?
-3. Does SOP prevent cross-origin stylesheets from being loaded?
+The appearance of the target element changes according to the banking website's stylesheet.
+
+**Key concept:**
+
+Browsers permit cross-origin stylesheets to be loaded and applied. SOP does not prohibit this type of resource inclusion.
 
 ### Experiment 4: Cross-Origin iframe Access
 
-The attacker page contains an iframe displaying the banking
-website's private account page.
+The attacker page contains an iframe displaying the banking website's private account page.
 
-First, observe the contents displayed inside the iframe.
+**Part A: Accessing the iframe DOM**
 
-Click "Read Banking Page".
+1. Observe the banking page displayed inside the iframe.
+2. Click **Read Banking Page**.
 
-Questions:
+**Expected result:**
 
-1. Can the attacker website display the banking page?
-2. Can JavaScript running on the attacker website read
-   the banking page's DOM?
-3. What exception does the browser raise?
-4. Why does the iframe load successfully even though
-   its DOM cannot be accessed?
+The browser blocks the attempt to access the banking page's DOM and reports a cross-origin security error.
 
-Next, click "Read Banking localStorage".
+**Key concepts:**
 
-Questions:
+- A website can display another origin inside an iframe.
+- SOP prevents JavaScript from freely accessing the iframe's DOM.
+- Loading a cross-origin page does not grant access to its contents.
 
-1. Can the attacker website access the banking website's
-   localStorage?
-2. Why is this operation restricted?
+**Part B: Accessing localStorage**
+
+Click **Read Banking localStorage**.
+
+**Expected result:**
+
+The browser blocks access to the banking website's localStorage.
+
+**Key concept:**
+
+Browser storage, including localStorage, is isolated by origin.
 
 ### Experiment 5: Cross-Origin Fetch
 
-Click "Fetch Account Information".
+**Procedure:**
 
-Observe the result displayed by the attacker website.
+1. Click **Fetch Account Information**.
+2. Inspect the Network tab in Developer Tools.
+3. Find the request:
 
-Next, inspect the Network tab in Developer Tools.
+       http://localhost:4000/api/account
 
-Find the request:
+4. Inspect the request and response.
 
-    http://localhost:4000/api/account
+**Expected result:**
 
-Inspect the request and response.
+The browser sends the request and the banking server returns account information. However, JavaScript on the attacker website cannot read the response because the banking server does not enable CORS.
 
-Questions:
+**Key concepts:**
 
-1. Did the browser send the HTTP request?
-2. Did the banking server receive the request?
-3. Did the banking server return account information?
-4. Why couldn't JavaScript on the attacker website read
-   the response?
-5. Was an OPTIONS preflight request necessary?
+- Sending a cross-origin HTTP request and reading its response are two different operations.
+- The browser may send a request even when SOP prevents JavaScript from accessing its response.
+- CORS allows a server to selectively grant cross-origin access.
+- No OPTIONS preflight is necessarily required; it depends on the request method, headers, and content type.
 
-Pay particular attention to the difference between
-sending a request and reading its response.
+Emphasize the distinction between sending a request and reading its response.
 
 ### Experiment 6: Cross-Origin Form Submission
 
-Enter a message and click "Submit to Banking Website".
+**Procedure:**
 
-Observe the response displayed inside the second iframe.
+1. Enter a message.
+2. Click **Submit to Banking Website**.
+3. Observe the response inside the second iframe.
+4. Inspect the banking server terminal.
 
-Inspect the banking server terminal.
+**Expected result:**
 
-Questions:
+The form is submitted successfully, and the banking server receives the submitted information. The attacker website cannot freely inspect the resulting banking document.
 
-1. Did the browser submit the form?
-2. Did the banking server receive the submitted information?
-3. Can the attacker website freely inspect the resulting
-   banking document?
-4. Does SOP prevent cross-origin form submissions?
+**Key concepts:**
+
+- SOP does not prevent cross-origin form submissions.
+- A cross-origin request can reach a server even when the initiating website cannot read the response.
+- This behavior is relevant to understanding Cross-Site Request Forgery (CSRF).
 
 ### Experiment 7: Cross-Origin Canvas Access
 
-Click "Read Image Pixels".
+**Procedure:**
 
-Observe the result.
+Click **Read Image Pixels**.
 
-Questions:
+**Expected result:**
 
-1. Could the banking image be loaded?
-2. Could the image be drawn onto the canvas?
-3. Could JavaScript read the image's pixel data?
-4. Why does the browser distinguish between displaying
-   an image and reading its pixel data?
+The browser blocks JavaScript from reading the pixel data of the cross-origin image.
+
+**Key concepts:**
+
+- A cross-origin image can be loaded and displayed.
+- The image can be drawn onto a canvas.
+- Without appropriate CORS permission, the canvas becomes tainted, and JavaScript cannot read its pixel data.
 
 ### Experiment 8: Cross-Origin Communication
 
-Click "Send Message to Banking Website".
+**Procedure:**
 
-Look inside the banking page displayed in the iframe.
+Click **Send Message to Banking Website**.
 
-You should see the received message.
+Observe the banking page displayed inside the iframe.
 
-Questions:
+**Expected result:**
 
-1. Did the attacker website successfully communicate
-   with the banking website?
-2. Why is postMessage() permitted even though direct
-   DOM access is restricted?
-3. Why should the receiving website validate event.origin?
+The banking page receives and displays the message sent by the attacker page.
 
-## 5. Summary
+**Key concepts:**
 
-Complete the following table based on your observations.
+- `postMessage()` provides a mechanism for communication between different origins.
+- It allows controlled cross-origin communication without granting unrestricted DOM access.
+- The receiving website should validate `event.origin` before trusting incoming messages.
 
-| Operation | Allowed or Blocked? |
-|---|---|
-| Load a cross-origin image | |
-| Load and execute cross-origin JavaScript | |
-| Load cross-origin CSS | |
-| Display a cross-origin page in an iframe | |
-| Read a cross-origin iframe's DOM | |
-| Read cross-origin localStorage | |
-| Send a cross-origin fetch request | |
-| Read a cross-origin fetch response without CORS | |
-| Submit a cross-origin form | |
-| Read cross-origin canvas pixel data | |
-| Communicate using postMessage() | |
+## 4. Important Takeaways
 
-## 6. Important Takeaways
+The Same-Origin Policy does not prohibit all cross-origin interactions. Instead, it restricts access to certain cross-origin resources and data.
 
-The Same-Origin Policy does not prohibit all cross-origin
-interactions.
+The experiments demonstrate that:
 
-It restricts access to certain cross-origin resources and
-data, particularly when JavaScript attempts to inspect
-another origin's contents.
+- Cross-origin images, JavaScript, and CSS can be loaded.
+- A cross-origin page can be displayed in an iframe, but its DOM cannot be freely accessed.
+- Browser storage is isolated between origins.
+- Cross-origin HTTP requests and form submissions can reach another server even when JavaScript cannot read the response.
+- Cross-origin images can be displayed but their pixel data cannot necessarily be read.
+- Websites can communicate across origins using mechanisms such as `postMessage()`.
 
-For example:
-
-- A website can display a cross-origin image but cannot
-  necessarily read its pixel data.
-- A website can display another origin inside an iframe
-  but cannot freely inspect its DOM.
-- A browser can send a cross-origin HTTP request even
-  when JavaScript cannot read the response.
-- A website can submit a form to another origin.
-- Websites can communicate through explicitly provided
-  mechanisms such as postMessage().
-
-CORS is a separate mechanism that allows servers to
-selectively grant cross-origin access.
-
-This lab deliberately does not enable CORS. You will
-investigate CORS in a separate laboratory.
-
-## 7. References
-
-- MDN: Same-Origin Policy
-  https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy
-
-- MDN: Cross-Origin Resource Sharing (CORS)
-  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
-
-- MDN: Window.postMessage()
-  https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage
+CORS is a separate mechanism that allows servers to selectively grant cross-origin access. This laboratory deliberately does not enable CORS.
