@@ -33,20 +33,19 @@ $ npm install body-parser
 
 2. Set up the social network website:
 
-```console
-$ mkdir xss
-$ cd xss/
-$ wget http://ns.cs.rpi.edu/labs/xss/server.js
-$ wget http://ns.cs.rpi.edu/labs/xss/index.ejs
-$ wget http://ns.cs.rpi.edu/labs/xss/login.ejs
-$ wget http://ns.cs.rpi.edu/labs/xss/profile.ejs
-$ wget http://ns.cs.rpi.edu/labs/xss/edit-profile.ejs
-```
+   The source files are available in the [`code`](code/) folder:
 
-- start the social network webserver:
-```console
-$ node server.js
-```
+   - [server.js](code/server.js)
+   - [index.ejs](code/index.ejs)
+   - [login.ejs](code/login.ejs)
+   - [profile.ejs](code/profile.ejs)
+   - [edit-profile.ejs](code/edit-profile.ejs)
+
+   Navigate to the code directory and start the web server:
+
+   ```console
+   $ cd code/
+   $ node server.js
 
 3. Open two browser tabs: one in normal mode, the other in **private window** mode. In both of them, access the web server: type localhost:3000. In one tab, login as alice, in the other tab, login as bob.
 
