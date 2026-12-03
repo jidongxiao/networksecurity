@@ -25,10 +25,10 @@ $ sudo apt install nodejs
 $ sudo apt install npm
 $ npm install ejs	// pay attention here, this ejs is a new package which is unique to this lab.
 $ npm config set strict-ssl false
-$ npm install express
+$ npm install express@4.18.2
 $ npm install express-session  // pay attention here, this express-session is also a new package which is unique to this lab.
 $ npm install cookie-parser
-$ npm install body-parser
+$ npm install body-parser@1.20.2
 ```
 
 2. Set up the social network website:
